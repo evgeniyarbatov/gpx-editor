@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { strFromU8, unzipSync } from 'fflate'
 import { simplifyRdp } from '../src/gpx/simplify.js'
 import { trackError } from '../src/gpx/error.js'
 import {
@@ -144,4 +145,35 @@ test('invalid GPX does not produce a download', async ({ page }) => {
   )
   await expect(page.getByTestId('download-list')).toHaveCount(0)
   await expect(page.locator('.leaflet-container')).toHaveCount(0)
+})
+
+test('several files are processed independently and download as one zip', async ({
+  page,
+}) => {
+  const reversed = makeCoursePoints().reverse()
+  await page.getByTestId('gpx-file-input').setInputFiles([
+    { name: 'day1.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(fixtureXml) },
+    { name: 'broken.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('nope') },
+    { name: 'day2.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(courseGpx(reversed)) },
+  ])
+  const picker = page.getByTestId('track-list').getByRole('button')
+  await expect(picker).toHaveCount(2)
+  await expect(page.getByTestId('parse-error')).toContainText('broken.gpx')
+  await setAccuracy(page, 0)
+
+  await picker.nth(1).click()
+  await expect(picker.nth(1)).toHaveAttribute('aria-pressed', 'true')
+  const [selected] = await downloadAll(page)
+  expect(selected.name).toMatch(/^day2-\d+km\.gpx$/)
+
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByTestId('download-all').click(),
+  ])
+  const entries = unzipSync(readFileSync(await download.path()))
+  const names = Object.keys(entries)
+  expect(names).toHaveLength(2)
+  const exported = names.map((name) => parseDownloadedGpx(strFromU8(entries[name])))
+  expect(exported[0]).toEqual(original)
+  expect(exported[1]).toEqual([...original].reverse())
 })
