@@ -1,6 +1,7 @@
 # GPX Editor
 
 Split large GPX files into smaller segments compatible with Garmin.
+Open several files at once to process each one with the same accuracy setting and download everything as a ZIP.
 
 Site: https://evgeniyarbatov.github.io/gpx-editor/
 
