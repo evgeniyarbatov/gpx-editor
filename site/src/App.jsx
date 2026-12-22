@@ -46,6 +46,18 @@ function DropZone({ failures, onFiles }) {
         Simplify until it fits your watch, then download the splits.
       </p>
       <Failures failures={failures} />
+      <input
+        id="gpx-file-input"
+        className="sr-only"
+        data-testid="gpx-file-input"
+        type="file"
+        accept=".gpx"
+        multiple
+        onChange={(event) => {
+          onFiles(event.target.files)
+          event.target.value = ''
+        }}
+      />
     </label>
   )
 }
@@ -119,7 +131,6 @@ function App() {
   const [tracks, setTracks] = useState([])
   const [failures, setFailures] = useState([])
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const [loadId, setLoadId] = useState(0)
   const [toleranceMeters, setToleranceMeters] = useState(
     DEFAULT_TOLERANCE_METERS,
   )
@@ -159,43 +170,13 @@ function App() {
     const loaded = await loadTracks(files)
     setTracks(loaded.tracks)
     setFailures(loaded.failures)
-    setSelectedIndex(0)
-    setLoadId((id) => id + 1)
-    setToleranceMeters(DEFAULT_TOLERANCE_METERS)
   }
 
   return (
     <div className="min-h-screen px-5 py-8 text-black sm:px-8 sm:py-10">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <input
-          id="gpx-file-input"
-          className="sr-only"
-          data-testid="gpx-file-input"
-          type="file"
-          accept=".gpx"
-          multiple
-          onChange={(event) => {
-            loadGpxFiles(event.target.files)
-            event.target.value = ''
-          }}
-        />
-
         {processed ? (
           <>
-            <section className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-black/10 bg-white p-4 sm:p-5">
-              <p className="truncate text-sm font-medium">
-                {isBatch
-                  ? `${tracks.length} GPX files`
-                  : tracks[0].fileName}
-              </p>
-              <label
-                htmlFor="gpx-file-input"
-                className="shrink-0 cursor-pointer rounded-full border border-black/15 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] hover:border-black"
-              >
-                Replace
-              </label>
-            </section>
-
             <Failures failures={failures} />
 
             {isBatch && (
@@ -207,7 +188,7 @@ function App() {
             )}
 
             <MapView
-              fitId={`${loadId}-${selectedIndex}`}
+              fitId={selectedIndex}
               original={processed.cropped}
               simplified={processed.simplified.points}
               errorSegments={processed.error.segments}

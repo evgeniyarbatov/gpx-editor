@@ -139,6 +139,7 @@ test('map legend names original and simplified tracks', async ({ page }) => {
 test('invalid GPX does not produce a download', async ({ page }) => {
   const badPath = path.join(fixtureDir, 'not-a-course.gpx')
   await writeFile(badPath, 'this is not a gpx file')
+  await page.reload()
   await page.getByTestId('gpx-file-input').setInputFiles(badPath)
   await expect(page.getByTestId('parse-error')).toHaveText(
     /unable to parse gpx file|no track points found/i,
@@ -151,6 +152,7 @@ test('several files are processed independently and download as one zip', async 
   page,
 }) => {
   const reversed = makeCoursePoints().reverse()
+  await page.reload()
   await page.getByTestId('gpx-file-input').setInputFiles([
     { name: 'day1.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(fixtureXml) },
     { name: 'broken.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from('nope') },
