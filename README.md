@@ -1,7 +1,8 @@
 # GPX Editor
 
-Split large GPX files into smaller segments compatible with Garmin.
-Open several files at once to process each one with the same accuracy setting and download everything as a ZIP.
+Split large GPX files into segments small enough for a Garmin device, in the browser. For runners, hikers and cyclists whose watch rejects a long route.
+
+Open several files at once to process each one with the same accuracy setting and download everything as a ZIP. Files are processed on your device and never uploaded.
 
 Site: https://evgeniyarbatov.github.io/gpx-editor/
 
