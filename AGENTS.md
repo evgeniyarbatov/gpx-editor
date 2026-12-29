@@ -12,7 +12,7 @@ Static site in `site/`, deployed to GitHub Pages.
 ## How to run
 
 `make run` starts the local dev server (`npm run dev` in `site/`). `make setup`
-installs `site/` dependencies first if needed. `make test` runs unit tests then
+installs `site/` dependencies first if needed. `make test` runs unit tests (fail if coverage drops) then
 Playwright e2e (installs Chromium and its system libraries if needed). Push to `main` to publish; the
 Pages workflow runs tests before deploy. `make deploy` builds `site/dist`
 locally.
